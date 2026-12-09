@@ -41,6 +41,12 @@ describe('API SoundMap - Tests Authentification & Utilisateurs (Steve)', () => {
     expect(response.body).toHaveProperty('error');
   });
 
+  it('GET / devrait rediriger vers la documentation Swagger UI (/api-docs)', async () => {
+    const response = await request(app).get('/');
+    expect(response.status).toBe(302);
+    expect(response.headers.location).toBe('/api-docs');
+  });
+
   it('GET /api-docs devrait servir l’interface Swagger UI de documentation (200 ou 301)', async () => {
     const response = await request(app).get('/api-docs/');
     expect([200, 301]).toContain(response.status);
@@ -53,6 +59,7 @@ describe('API SoundMap - Tests Authentification & Utilisateurs (Steve)', () => {
         .send({ username: 'alice', password: 'password123' });
 
       expect(response.status).toBe(201);
+      expect(response.headers.location).toBe(`/api/users/${response.body._id}`);
       expect(response.body).toHaveProperty('username', 'alice');
       expect(response.body).toHaveProperty('role', 'user');
       expect(response.body).not.toHaveProperty('passwordHash');
@@ -62,6 +69,15 @@ describe('API SoundMap - Tests Authentification & Utilisateurs (Steve)', () => {
       expect(userInDb).not.toBeNull();
       expect(userInDb.passwordHash).not.toBe('password123');
       expect(userInDb.passwordHash).toMatch(/^\$2[aby]\$\d+\$/);
+    });
+
+    it('devrait ignorer toute tentative d’auto-attribution du rôle admin lors de l’inscription', async () => {
+      const response = await request(app)
+        .post('/api/users')
+        .send({ username: 'hacker', password: 'password123', role: 'admin' });
+
+      expect(response.status).toBe(201);
+      expect(response.body).toHaveProperty('role', 'user');
     });
 
     it('devrait rejeter une inscription si le nom d’utilisateur est manquant ou trop court (400)', async () => {
@@ -157,9 +173,11 @@ describe('API SoundMap - Tests Authentification & Utilisateurs (Steve)', () => {
         .send({ username: 'userTest', password: 'password123' });
       userToken = loginUser.body.token;
 
-      await request(app)
-        .post('/api/users')
-        .send({ username: 'adminTest', password: 'adminPassword123', role: 'admin' });
+      await User.create({
+        username: 'adminTest',
+        passwordHash: await User.hashPassword('adminPassword123'),
+        role: 'admin'
+      });
 
       const loginAdmin = await request(app)
         .post('/api/auth/login')
@@ -259,9 +277,11 @@ describe('API SoundMap - Tests Musiques, Dépôt GPS & Votes (Ryad)', () => {
       .send({ username: 'intruderUser', password: 'password123' });
     otherUserToken = resLoginOther.body.token;
 
-    await request(app)
-      .post('/api/users')
-      .send({ username: 'superAdmin', password: 'adminPassword123', role: 'admin' });
+    await User.create({
+      username: 'superAdmin',
+      passwordHash: await User.hashPassword('adminPassword123'),
+      role: 'admin'
+    });
 
     const resLoginAdmin = await request(app)
       .post('/api/auth/login')
@@ -818,10 +838,12 @@ describe('API SoundMap - Tests Zones Géographiques & Administration (Luka)', ()
       .send({ username: 'lukaUser', password: 'password123' });
     userToken = loginUser.body.token;
 
-    const resAdmin = await request(app)
-      .post('/api/users')
-      .send({ username: 'lukaAdmin', password: 'adminPassword123', role: 'admin' });
-    adminProfile = resAdmin.body;
+    const createdAdmin = await User.create({
+      username: 'lukaAdmin',
+      passwordHash: await User.hashPassword('adminPassword123'),
+      role: 'admin'
+    });
+    adminProfile = { ...createdAdmin.toJSON(), _id: String(createdAdmin._id) };
     const loginAdmin = await request(app)
       .post('/api/auth/login')
       .send({ username: 'lukaAdmin', password: 'adminPassword123' });

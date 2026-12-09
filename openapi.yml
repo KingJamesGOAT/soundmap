@@ -7,10 +7,10 @@ info:
     Développée dans le cadre du cours d'Architecture Web (ArchiOWeb - HEIG-VD / COMEM+).
     Enseignants : Simon Oulevay & Loris Gavillet.
 servers:
+  - url: /api
+    description: Serveur courant (Render ou local)
   - url: http://localhost:3000/api
     description: Serveur de développement local
-  - url: https://soundmap-backend.onrender.com/api
-    description: Serveur de production (Render)
 
 tags:
   - name: Authentification
@@ -70,7 +70,7 @@ paths:
       tags:
         - Utilisateurs
       summary: Inscription d'un nouvel utilisateur
-      description: Crée un nouveau compte utilisateur. Le mot de passe est haché avec bcrypt et jamais renvoyé en clair.
+      description: Crée un nouveau compte utilisateur (rôle "user" attribué automatiquement). Le mot de passe est haché avec bcrypt et jamais renvoyé en clair.
       requestBody:
         required: true
         content:
@@ -90,10 +90,6 @@ paths:
                   type: string
                   minLength: 4
                   example: password123
-                role:
-                  type: string
-                  enum: [user, admin]
-                  default: user
       responses:
         '201':
           description: Utilisateur créé avec succès

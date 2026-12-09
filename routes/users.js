@@ -24,7 +24,7 @@ const router = Router();
  */
 router.post('/', async (req, res, next) => {
   try {
-    const { username, password, role } = req.body ?? {};
+    const { username, password } = req.body ?? {};
 
     // 1. Validation basique du corps de la requête
     if (!username || typeof username !== 'string') {
@@ -57,21 +57,22 @@ router.post('/', async (req, res, next) => {
     // 3. Hachage sécurisé du mot de passe avec bcrypt
     const passwordHash = await User.hashPassword(password);
 
-    // 4. Par mesure de sécurité, par défaut les inscriptions créent un compte 'user'
-    // Si un rôle 'admin' est explicitement demandé lors du premier dev/test, on l'autorise si spécifié
-    const assignedRole = role === 'admin' ? 'admin' : 'user';
-
-    // 5. Instanciation et sauvegarde du document
+    // 4. SÉCURITÉ : Ne jamais faire confiance à req.body.role !
+    // Toute inscription publique crée obligatoirement un compte 'user'.
+    // La création d'un administrateur se fait exclusivement via `node bin/create-admin.js`.
     const user = new User({
       username: trimmedUsername,
       passwordHash,
-      role: assignedRole
+      role: 'user'
     });
 
     await user.save();
 
-    // 6. Réponse avec code HTTP 201 (Created). toJSON masque automatiquement passwordHash
-    return res.status(201).json(user);
+    // 5. Réponse 201 Created avec en-tête Location RESTful (toJSON masque passwordHash)
+    return res
+      .status(201)
+      .set('Location', `/api/users/${user._id}`)
+      .json(user);
   } catch (err) {
     return next(err);
   }

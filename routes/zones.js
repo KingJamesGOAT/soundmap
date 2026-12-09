@@ -233,7 +233,10 @@ router.post('/', authenticate, requireAdmin, async (req, res, next) => {
     await zone.save();
     await zone.populate('createdBy', CREATOR_FIELDS);
 
-    return res.status(201).json(zone);
+    return res
+      .status(201)
+      .set('Location', `/api/zones/${zone._id}`)
+      .json(zone);
   } catch (err) {
     return next(err);
   }

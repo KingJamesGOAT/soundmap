@@ -149,7 +149,10 @@ router.post('/', authenticate, async (req, res, next) => {
 
     await music.save();
 
-    return res.status(201).json(music);
+    return res
+      .status(201)
+      .set('Location', `/api/musics/${music._id}`)
+      .json(music);
   } catch (err) {
     return next(err);
   }

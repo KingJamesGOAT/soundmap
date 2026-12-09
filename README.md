@@ -22,7 +22,8 @@ L'application repose sur :
 - **Node.js** & **Express** pour l'API RESTful (architecture moderne en ES Modules).
 - **MongoDB** & **Mongoose** avec indexation géospatiale (`2dsphere`, formats GeoJSON).
 - **JWT (JSON Web Tokens)** & **Bcrypt** pour l'authentification et la sécurité.
-- **Jest** & **Supertest** pour la suite de tests automatisés.
+- **OpenAPI 3.0 / Swagger UI** servi interactivement sur `/api-docs` (et redirigé depuis `/`).
+- **Jest** & **Supertest** pour la suite de tests automatisés (> 85% de couverture).
 
 ---
 
@@ -31,7 +32,8 @@ L'application repose sur :
 ```text
 soundmap/
 ├── bin/
-│   └── start.js            # Point d'entrée : connexion MongoDB et lancement serveur HTTP
+│   ├── start.js            # Point d'entrée : connexion MongoDB et lancement serveur HTTP
+│   └── create-admin.js     # Script CLI pour créer ou promouvoir un compte administrateur
 ├── models/
 │   ├── User.js             # Schéma Mongoose Utilisateur (hachage, rôles 'user'/'admin')
 │   ├── Zone.js             # Schéma Mongoose Zone (GeoJSON Point, rayon, index 2dsphere)
@@ -51,6 +53,7 @@ soundmap/
 ├── .gitignore              # Fichiers et dossiers exclus du suivi Git
 ├── app.js                  # Configuration Express, middlewares et routage
 ├── config.js               # Chargement propre des variables avec dotenv
+├── openapi.yml             # Spécification OpenAPI 3.0 servie via Swagger UI (/api-docs)
 ├── package.json            # Scripts npm et dépendances
 └── README.md               # Guide d'installation et organisation
 ```
@@ -96,13 +99,29 @@ Grâce à `nodemon`, le serveur redémarre automatiquement à chaque sauvegarde 
 ```bash
 npm run dev
 ```
-Le serveur sera accessible sur : `http://localhost:3000/api`
+Le serveur sera accessible sur :
+- **Documentation interactive (Swagger UI) :** `http://localhost:3000/` (redirige vers `/api-docs`)
+- **API REST :** `http://localhost:3000/api`
 
-### 4. Lancer les tests automatisés
+### 4. Créer un compte administrateur
+L'inscription publique (`POST /api/users`) crée toujours un compte avec le rôle `user`. Pour créer un administrateur (en local ou sur MongoDB Atlas) :
+```bash
+node bin/create-admin.js <username> <password>
+```
+
+### 5. Lancer les tests automatisés
 Pour valider le bon fonctionnement de l'API et vérifier la couverture :
 ```bash
 npm test
 ```
+
+### 6. Déploiement Cloud (Render + MongoDB Atlas)
+Variables d'environnement à configurer sur Render :
+- `NODE_ENV=production`
+- `DATABASE_URL=<votre_uri_mongodb_atlas>`
+- `JWT_SECRET=<votre_cle_secrete_robuste>`
+- **Build Command :** `npm install`
+- **Start Command :** `npm start`
 
 ---
 

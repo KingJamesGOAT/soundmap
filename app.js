@@ -52,6 +52,14 @@ app.use(cors());
 app.use(express.json());
 
 // ============================================================================
+// REDIRECTION RACINE VERS LA DOCUMENTATION INTERACTIVE
+// Permet d'afficher directement Swagger UI en ouvrant l'URL Render du projet
+// ============================================================================
+app.get('/', (req, res) => {
+  res.redirect('/api-docs');
+});
+
+// ============================================================================
 // ROUTE DE SANTÉ / ACCUEIL DE L'API
 // ============================================================================
 
