@@ -2,6 +2,7 @@ import http from 'http';
 import mongoose from 'mongoose';
 import app from '../app.js';
 import { config } from '../config.js';
+import { startWebSocketServer, closeWebSocketServer } from '../ws/socket.js';
 
 /**
  * ============================================================================
@@ -62,19 +63,24 @@ async function startServer() {
     // Création du serveur HTTP basé sur notre application Express
     const server = http.createServer(app);
 
+    // Branchement du serveur WebSocket WsMini sur le chemin /ws
+    startWebSocketServer(server);
+
     // Démarrage de l'écoute sur le port défini
     server.listen(config.port, () => {
       console.log('----------------------------------------------------');
       console.log(`🚀 Serveur SoundMap démarré avec succès !`);
-      console.log(`📡 URL d'accès local  : http://localhost:${config.port}/api`);
+      console.log(`📡 URL d'accès local     : http://localhost:${config.port}/api`);
       console.log(`📖 Documentation Swagger : http://localhost:${config.port}/api-docs`);
-      console.log(`🌍 Environnement      : ${process.env.NODE_ENV || 'development'}`);
+      console.log(`🔌 WebSocket (WsMini)    : ws://localhost:${config.port}/ws`);
+      console.log(`🌍 Environnement         : ${process.env.NODE_ENV || 'development'}`);
       console.log('----------------------------------------------------');
     });
 
     // Gestion de l'arrêt gracieux
     const gracefulShutdown = async (signal) => {
       console.log(`\n🛑 Signal ${signal} reçu. Fermeture gracieuse du serveur...`);
+      closeWebSocketServer();
       server.close(async () => {
         console.log('🔌 Serveur HTTP arrêté.');
         await mongoose.connection.close(false);

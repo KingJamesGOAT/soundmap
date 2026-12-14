@@ -3,6 +3,7 @@ import mongoose from 'mongoose';
 import { authenticate } from '../middlewares/auth.js';
 import Music from '../models/Music.js';
 import Zone from '../models/Zone.js';
+import { publishEvent } from '../ws/socket.js';
 
 const router = Router();
 
@@ -149,6 +150,12 @@ router.post('/', authenticate, async (req, res, next) => {
 
     await music.save();
 
+    publishEvent({
+      type: 'music:created',
+      zoneId: String(music.zone),
+      music: music.toJSON()
+    });
+
     return res
       .status(201)
       .set('Location', `/api/musics/${music._id}`)
@@ -198,6 +205,12 @@ router.patch('/:id', authenticate, async (req, res, next) => {
 
     await music.save();
 
+    publishEvent({
+      type: 'music:updated',
+      zoneId: String(music.zone),
+      music: music.toJSON()
+    });
+
     return res.status(200).json(music);
   } catch (err) {
     return next(err);
@@ -231,7 +244,14 @@ router.delete('/:id', authenticate, async (req, res, next) => {
       });
     }
 
+    const deletedZoneId = String(music.zone);
     await Music.findByIdAndDelete(req.params.id);
+
+    publishEvent({
+      type: 'music:deleted',
+      zoneId: deletedZoneId,
+      musicId: String(req.params.id)
+    });
 
     return res.status(204).send();
   } catch (err) {
@@ -299,13 +319,24 @@ router.post('/:id/vote', authenticate, async (req, res, next) => {
 
     await music.save();
 
-    return res.status(200).json({
+    const votePayload = {
       message: 'Vote enregistré avec succès.',
       musicId: music._id,
       score: music.score,
       upvotesCount: music.upvotes.length,
       downvotesCount: music.downvotes.length
+    };
+
+    publishEvent({
+      type: 'music:voted',
+      zoneId: String(music.zone),
+      musicId: String(music._id),
+      score: music.score,
+      upvotesCount: music.upvotes.length,
+      downvotesCount: music.downvotes.length
     });
+
+    return res.status(200).json(votePayload);
   } catch (err) {
     return next(err);
   }

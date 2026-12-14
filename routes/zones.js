@@ -2,6 +2,7 @@ import { Router } from 'express';
 import mongoose from 'mongoose';
 import { authenticate, requireAdmin } from '../middlewares/auth.js';
 import Zone, { isValidCoordinates } from '../models/Zone.js';
+import { publishEvent } from '../ws/socket.js';
 
 const router = Router();
 
@@ -233,6 +234,11 @@ router.post('/', authenticate, requireAdmin, async (req, res, next) => {
     await zone.save();
     await zone.populate('createdBy', CREATOR_FIELDS);
 
+    publishEvent({
+      type: 'zone:created',
+      zone: zone.toJSON()
+    });
+
     return res
       .status(201)
       .set('Location', `/api/zones/${zone._id}`)
@@ -287,6 +293,11 @@ router.patch('/:id', authenticate, requireAdmin, validateZoneId, async (req, res
     await zone.save();
     await zone.populate('createdBy', CREATOR_FIELDS);
 
+    publishEvent({
+      type: 'zone:updated',
+      zone: zone.toJSON()
+    });
+
     return res.status(200).json(zone);
   } catch (err) {
     return next(err);
@@ -309,6 +320,11 @@ router.delete('/:id', authenticate, requireAdmin, validateZoneId, async (req, re
     if (!zone) {
       return res.status(404).json({ error: 'Zone introuvable.' });
     }
+
+    publishEvent({
+      type: 'zone:deleted',
+      zoneId: String(req.params.id)
+    });
 
     return res.status(204).send();
   } catch (err) {
