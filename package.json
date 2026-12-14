@@ -4,6 +4,9 @@
   "description": "API Backend de SoundMap - Cartographie musicale géolocalisée (ArchiOWeb - HEIG-VD)",
   "type": "module",
   "main": "bin/start.js",
+  "engines": {
+    "node": "^22.9 || ^24 || ^26"
+  },
   "scripts": {
     "start": "node bin/start.js",
     "dev": "nodemon bin/start.js",

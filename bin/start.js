@@ -21,7 +21,8 @@ let memoryServerInstance = null;
 
 async function connectDatabase() {
   console.log('🔄 Connexion à MongoDB en cours...');
-  console.log(`📍 URL cible : ${config.databaseUrl}`);
+  const safeUrl = config.databaseUrl.replace(/\/\/([^:]+):([^@]+)@/, '//$1:***@');
+  console.log(`📍 URL cible : ${safeUrl}`);
 
   try {
     // Tentative de connexion avec un timeout court (3s)

@@ -116,7 +116,10 @@ npm test
 ```
 
 ### 6. Déploiement Cloud (Render + MongoDB Atlas)
-Variables d'environnement à configurer sur Render :
+- **URL de production (Swagger UI) :** https://soundmap-dpiq.onrender.com
+- **API REST :** https://soundmap-dpiq.onrender.com/api
+
+Variables d'environnement configurées sur Render :
 - `NODE_ENV=production`
 - `DATABASE_URL=<votre_uri_mongodb_atlas>`
 - `JWT_SECRET=<votre_cle_secrete_robuste>`

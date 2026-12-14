@@ -9,6 +9,8 @@ info:
 servers:
   - url: /api
     description: Serveur courant (Render ou local)
+  - url: https://soundmap-dpiq.onrender.com/api
+    description: Serveur de production (Render)
   - url: http://localhost:3000/api
     description: Serveur de développement local
 
