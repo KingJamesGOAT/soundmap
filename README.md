@@ -33,7 +33,10 @@ L'application repose sur :
 soundmap/
 ├── bin/
 │   ├── start.js            # Point d'entrée : connexion MongoDB et lancement serveur HTTP
-│   └── create-admin.js     # Script CLI pour créer ou promouvoir un compte administrateur
+│   ├── create-admin.js     # Script CLI pour créer ou promouvoir un compte administrateur
+│   └── seed.js             # Script idempotent de peuplement de données de démonstration
+├── .github/workflows/
+│   └── test.yml            # Intégration continue GitHub Actions (exécute npm test à chaque push)
 ├── models/
 │   ├── User.js             # Schéma Mongoose Utilisateur (hachage, rôles 'user'/'admin')
 │   ├── Zone.js             # Schéma Mongoose Zone (GeoJSON Point, rayon, index 2dsphere)

@@ -1,0 +1,32 @@
+name: test
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  test:
+    # Ubuntu 22.04 recommandé par le cours pour la compatibilité MongoDB 8 / mongodb-memory-server
+    runs-on: ubuntu-22.04
+    # Limite de sécurité (10 min max) pour protéger les minutes gratuites GitHub Actions
+    timeout-minutes: 10
+
+    steps:
+      - name: Récupération du code source
+        uses: actions/checkout@v4
+
+      - name: Configuration de Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Installation propre des dépendances
+        run: npm ci
+
+      - name: Exécution de la suite de tests Jest & Supertest
+        run: npm test
