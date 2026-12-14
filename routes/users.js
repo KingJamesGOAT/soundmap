@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { authenticate, requireAdmin } from '../middlewares/auth.js';
+import { authenticate } from '../middlewares/auth.js';
 import User from '../models/User.js';
 
 const router = Router();
@@ -76,18 +76,6 @@ router.post('/', async (req, res, next) => {
   } catch (err) {
     return next(err);
   }
-});
-
-/**
- * @route   GET /api/users/admin-check
- * @desc    Route de vérification des privilèges administrateur
- * @access  Admin uniquement (authenticate, requireAdmin)
- */
-router.get('/admin-check', authenticate, requireAdmin, (req, res) => {
-  return res.status(200).json({
-    message: 'Accès autorisé aux privilèges administrateur.',
-    admin: req.user
-  });
 });
 
 /**

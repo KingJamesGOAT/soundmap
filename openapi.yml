@@ -95,6 +95,12 @@ paths:
       responses:
         '201':
           description: Utilisateur créé avec succès
+          headers:
+            Location:
+              description: URL de la ressource utilisateur nouvellement créée
+              schema:
+                type: string
+                example: /api/users/6731f0c2a1b2c3d4e5f60700
           content:
             application/json:
               schema:
@@ -285,6 +291,12 @@ paths:
       responses:
         '201':
           description: Musique créée avec succès
+          headers:
+            Location:
+              description: URL de la ressource musique nouvellement créée
+              schema:
+                type: string
+                example: /api/musics/6731f0c2a1b2c3d4e5f60718
           content:
             application/json:
               schema:
@@ -516,6 +528,12 @@ paths:
       responses:
         '201':
           description: Zone créée avec succès
+          headers:
+            Location:
+              description: URL de la ressource zone nouvellement créée
+              schema:
+                type: string
+                example: /api/zones/6731f0c2a1b2c3d4e5f60701
           content:
             application/json:
               schema:
@@ -680,6 +698,12 @@ components:
                 example: Erreur de validation des données.
     Unauthorized:
       description: Authentification requise ou jeton invalide
+      headers:
+        WWW-Authenticate:
+          description: Schéma d'authentification attendu par le serveur
+          schema:
+            type: string
+            example: Bearer
       content:
         application/json:
           schema:

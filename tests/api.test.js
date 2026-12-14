@@ -227,16 +227,18 @@ describe('API SoundMap - Tests Authentification & Utilisateurs (Steve)', () => {
 
     it('devrait refuser l’accès avec 403 Forbidden via requireAdmin si l’utilisateur n’est pas admin', async () => {
       const forbiddenRes = await request(app)
-        .get('/api/users/admin-check')
-        .set('Authorization', `Bearer ${userToken}`);
+        .post('/api/zones')
+        .set('Authorization', `Bearer ${userToken}`)
+        .send({ name: 'Zone Interdite', coordinates: [6.6412, 46.7785] });
       expect(forbiddenRes.status).toBe(403);
       expect(forbiddenRes.body).toHaveProperty('error');
 
       const okRes = await request(app)
-        .get('/api/users/admin-check')
-        .set('Authorization', `Bearer ${adminToken}`);
-      expect(okRes.status).toBe(200);
-      expect(okRes.body).toHaveProperty('message');
+        .post('/api/zones')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ name: 'Zone Admin Autorisée', coordinates: [6.6412, 46.7785] });
+      expect(okRes.status).toBe(201);
+      expect(okRes.headers.location).toBe(`/api/zones/${okRes.body._id}`);
     });
 
     it('devrait refuser un token malformé avec 401', async () => {
@@ -244,7 +246,23 @@ describe('API SoundMap - Tests Authentification & Utilisateurs (Steve)', () => {
         .get('/api/users/me')
         .set('Authorization', 'Bearer token_completement_invalide');
       expect(badTokenRes.status).toBe(401);
+      expect(badTokenRes.headers['www-authenticate']).toContain('Bearer');
       expect(badTokenRes.body).toHaveProperty('error');
+    });
+
+    it('devrait renvoyer 400 (CastError) si l’ID dans GET /api/users/:id est mal formé', async () => {
+      const response = await request(app).get('/api/users/id-invalide-123');
+      expect(response.status).toBe(400);
+      expect(response.body).toHaveProperty('error');
+    });
+
+    it('devrait renvoyer 400 si le corps JSON de la requête est syntaxiquement invalide', async () => {
+      const response = await request(app)
+        .post('/api/users')
+        .set('Content-Type', 'application/json')
+        .send('{ "username": "alice" ');
+      expect(response.status).toBe(400);
+      expect(response.body).toHaveProperty('error');
     });
   });
 
